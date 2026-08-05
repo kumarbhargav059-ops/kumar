@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Verify OTP | Internship Portal{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5">
+                <div class="card form-card shadow-lg border-0">
+                    <div class="card-body p-4 p-md-5 text-center">
+
+                        <div class="otp-hero-icon mb-3">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+
+                        <h2 class="fw-bold mb-1">Verify Email</h2>
+                        <p class="text-muted mb-4">
+                            We sent a 6-digit OTP to
+                            <strong class="d-block mt-1" id="otpEmailText">{{ email }}</strong>
+                        </p>
+
+                        <form id="otpPageForm" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label" for="otp">Enter OTP</label>
+                                <div class="otp-boxes d-flex justify-content-center gap-2 mb-3" id="otpBoxes">
+                                    {% for i in range(6) %}
+                                    <input type="text" class="form-control otp-digit text-center"
+                                           data-index="{{ i }}" maxlength="1" inputmode="numeric"
+                                           autocomplete="one-time-code" aria-label="OTP digit {{ i + 1 }}">
+                                    {% endfor %}
+                                </div>
+                                <input type="hidden" id="otpValue">
+                                <div class="invalid-feedback otp-feedback" id="otpFeedback"></div>
+                            </div>
+
+                            <div class="d-grid mb-3">
+                                <button type="submit" class="btn btn-success btn-lg rounded-pill"
+                                        id="verifyBtn">
+                                    <i class="fa-solid fa-circle-check me-2"></i>Verify OTP
+                                </button>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center small">
+                                <button type="button" class="btn btn-link btn-sm p-0"
+                                        id="resendBtn">
+                                    <i class="fa-solid fa-rotate-right me-1"></i>
+                                    <span id="resendText">Resend OTP</span>
+                                    <span class="resend-timer d-none" id="resendTimer"></span>
+                                </button>
+                                <a href="/" class="btn btn-link btn-sm p-0">Back to form</a>
+                            </div>
+                        </form>
+
+                        <div class="alert alert-success d-none mt-3" id="verifySuccess" role="alert">
+                            <i class="fa-solid fa-circle-check me-1"></i>
+                            <strong>Email Verified Successfully</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const PORTAL_CONFIG = {
+        otpLength: 6,
+        resendCooldown: 60,
+        sendOtpUrl: "{{ url_for('send_otp') }}",
+        verifyOtpUrl: "{{ url_for('verify_otp') }}",
+        submitUrl: "{{ url_for('submit_registration') }}",
+        successUrl: "{{ url_for('success') }}",
+        pendingEmail: "{{ email }}",
+        otpPage: true
+    };
+</script>
+{% endblock %}

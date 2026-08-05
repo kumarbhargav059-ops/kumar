@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Internship Portal{% endblock %}
+
+{% block nav_links %}
+<li class="nav-item">
+    <a class="nav-link" href="/">
+        <i class="fa-solid fa-pen-to-square me-1"></i>Register
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link active" href="/dashboard">
+        <i class="fa-solid fa-gauge-high me-1"></i>Dashboard
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link text-danger" href="/logout">
+        <i class="fa-solid fa-right-from-bracket me-1"></i>Logout
+    </a>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <div class="container py-4">
+
+        <!-- Page header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h4 class="fw-bold mb-0">Admin Dashboard</h4>
+                <small class="text-muted">
+                    <i class="fa-solid fa-database me-1"></i>
+                    {{ stats.total }} student record(s) collected
+                </small>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('download_excel') }}" class="btn btn-success rounded-pill">
+                    <i class="fa-solid fa-file-excel me-2"></i>Download Excel
+                </a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-danger rounded-pill">
+                    <i class="fa-solid fa-right-from-bracket me-2"></i>Logout
+                </a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show py-2" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"
+                            aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Stat cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="card stat-card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="stat-icon bg-primary-subtle text-primary">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div class="stat-value">{{ stats.total }}</div>
+                        <div class="stat-label">Total Students</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card stat-card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="stat-icon bg-success-subtle text-success">
+                            <i class="fa-solid fa-envelope-circle-check"></i>
+                        </div>
+                        <div class="stat-value">{{ stats.verified }}</div>
+                        <div class="stat-label">Verified Emails</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card stat-card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="stat-icon bg-warning-subtle text-warning">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                        <div class="stat-value">{{ stats.unverified }}</div>
+                        <div class="stat-label">Unverified</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card stat-card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="stat-icon bg-info-subtle text-info">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                        <div class="stat-value">{{ branches|length }}</div>
+                        <div class="stat-label">Branches</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Branch & Year statistics -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-code-branch me-2 text-primary"></i>Branch Statistics
+                    </div>
+                    <div class="card-body">
+                        {% if stats.branch_stats %}
+                            {% set max_branch = stats.branch_stats.values()|max %}
+                            {% for branch, count in stats.branch_stats.items() %}
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold">{{ branch }}</span>
+                                    <span class="text-muted">{{ count }}</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar" role="progressbar"
+                                         style="width: {{ (count / max_branch * 100) if max_branch else 0 }}%"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted small mb-0">No data yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-calendar me-2 text-primary"></i>Year Statistics
+                    </div>
+                    <div class="card-body">
+                        {% if stats.year_stats %}
+                            {% set max_year = stats.year_stats.values()|max %}
+                            {% for year, count in stats.year_stats.items() %}
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold">{{ year }}</span>
+                                    <span class="text-muted">{{ count }}</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" role="progressbar"
+                                         style="width: {{ (count / max_year * 100) if max_year else 0 }}%"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted small mb-0">No data yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student table -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="fa-solid fa-table-list me-2 text-primary"></i>Registered Students
+                </h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <!-- Search -->
+                    <div class="input-group input-group-sm search-box">
+                        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" class="form-control" id="searchInput"
+                               placeholder="Search roll no, name, email...">
+                    </div>
+                    <!-- Branch filter -->
+                    <select class="form-select form-select-sm" id="branchFilter">
+                        <option value="">All Branches</option>
+                        {% for b in branches %}
+                        <option value="{{ b }}">{{ b }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 student-table" id="studentTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Registration ID</th>
+                            <th>Roll Number</th>
+                            <th>Name</th>
+                            <th>Year</th>
+                            <th>Branch</th>
+                            <th>Email</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr data-search="{{ student.registration_id }} {{ student.roll_number }} {{ student.name }} {{ student.email }} {{ student.branch }} {{ student.year }}">
+                            <td><span class="badge text-bg-light border">{{ student.registration_id }}</span></td>
+                            <td class="fw-semibold">{{ student.roll_number }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.year }}</td>
+                            <td>
+                                <span class="badge branch-badge">{{ student.branch }}</span>
+                            </td>
+                            <td class="small">{{ student.email }}</td>
+                            <td class="text-center">
+                                <a href="{{ url_for('edit_student', registration_id=student.registration_id) }}"
+                                   class="btn btn-sm btn-outline-primary rounded-pill"
+                                   title="Edit">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill ms-1"
+                                        title="Delete"
+                                        data-delete-url="{{ url_for('delete_student_route', registration_id=student.registration_id) }}"
+                                        data-student-name="{{ student.name|replace('"', '&quot;') }}"
+                                        data-registration-id="{{ student.registration_id }}"
+                                        onclick="confirmDelete(this)">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr class="empty-row">
+                            <td colspan="7" class="text-center text-muted py-5">
+                                <i class="fa-solid fa-inbox fs-3 d-block mb-2"></i>
+                                No students registered yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden delete form used by confirmDelete() -->
+<form id="deleteForm" method="POST" action="" class="d-none"></form>
+{% endblock %}

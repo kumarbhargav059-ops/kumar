@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Internship Registration | Internship Portal{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container py-5">
+        <!-- Hero Heading -->
+        <div class="text-center text-white mb-4 hero-content">
+            <h1 class="display-6 fw-bold">Internship Registration</h1>
+            <p class="lead mb-0">
+                Register your details with email verification to apply for
+                college internships.
+            </p>
+        </div>
+
+        <!-- Registration Card -->
+        <div class="row justify-content-center">
+            <div class="col-md-9 col-lg-7 col-xl-6">
+                <div class="card form-card shadow-lg border-0">
+                    <div class="card-body p-4 p-md-5">
+
+                        <!-- Form Progress Steps -->
+                        <div class="progress-steps mb-4">
+                            <div class="step active" id="step1Dot">
+                                <span class="step-num">1</span>
+                                <span class="step-label">Details</span>
+                            </div>
+                            <div class="step-line"></div>
+                            <div class="step" id="step2Dot">
+                                <span class="step-num">2</span>
+                                <span class="step-label">Verify Email</span>
+                            </div>
+                            <div class="step-line"></div>
+                            <div class="step" id="step3Dot">
+                                <span class="step-num">3</span>
+                                <span class="step-label">Done</span>
+                            </div>
+                        </div>
+
+                        {% if not email_configured %}
+                        <div class="alert alert-warning d-flex align-items-center" role="alert">
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                            <div>
+                                <strong>Demo mode:</strong> Gmail is not configured yet, so the
+                                OTP is shown on screen after you click <em>Send OTP</em>.
+                                Set <code>EMAIL_ADDRESS</code> and <code>EMAIL_PASSWORD</code>
+                                in the <code>.env</code> file to send real OTP emails.
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Registration Form -->
+                        <form id="registrationForm" novalidate
+                              data-send-otp-url="{{ url_for('send_otp') }}"
+                              data-verify-otp-url="{{ url_for('verify_otp') }}"
+                              data-submit-url="{{ url_for('submit_registration') }}"
+                              data-success-url="{{ url_for('success') }}">
+                            <!-- Roll Number -->
+                            <div class="mb-3">
+                                <label class="form-label" for="roll_number">Roll Number</label>
+                                <div class="input-group rounded-pill input-group-custom">
+                                    <span class="input-group-text"><i class="fa-solid fa-id-card"></i></span>
+                                    <input type="text" class="form-control" id="roll_number"
+                                           name="roll_number" placeholder="e.g. 22A91A0501"
+                                           maxlength="25" autocomplete="off" required>
+                                </div>
+                                <div class="invalid-feedback">Roll number is required.</div>
+                            </div>
+
+                            <!-- Name -->
+                            <div class="mb-3">
+                                <label class="form-label" for="name">Name (as per SSC)</label>
+                                <div class="input-group rounded-pill input-group-custom">
+                                    <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+                                    <input type="text" class="form-control" id="name"
+                                           name="name" placeholder="e.g. Rohit Sharma"
+                                           maxlength="60" autocomplete="off" required>
+                                </div>
+                                <div class="invalid-feedback">Name must contain only alphabets and spaces.</div>
+                            </div>
+
+                            <!-- Year & Branch -->
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label" for="year">Year</label>
+                                        <div class="input-group rounded-pill input-group-custom">
+                                            <span class="input-group-text"><i class="fa-solid fa-calendar"></i></span>
+                                            <select class="form-select" id="year" name="year" required>
+                                                <option value="" disabled selected>Select Year</option>
+                                                {% for y in years %}
+                                                <option value="{{ y }}">{{ y }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="invalid-feedback">Please select a year.</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label" for="branch">Branch</label>
+                                        <div class="input-group rounded-pill input-group-custom">
+                                            <span class="input-group-text"><i class="fa-solid fa-code-branch"></i></span>
+                                            <select class="form-select" id="branch" name="branch" required>
+                                                <option value="" disabled selected>Select Branch</option>
+                                                {% for b in branches %}
+                                                <option value="{{ b }}">{{ b }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="invalid-feedback">Please select a branch.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label class="form-label" for="email">Email Address</label>
+                                <div class="input-group rounded-pill input-group-custom">
+                                    <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
+                                    <input type="email" class="form-control" id="email"
+                                           name="email" placeholder="e.g. student@gmail.com"
+                                           maxlength="100" autocomplete="off" required>
+                                </div>
+                                <div class="invalid-feedback">Please enter a valid email address.</div>
+                            </div>
+
+                            <!-- Send OTP Button -->
+                            <div class="d-grid mb-3">
+                                <button type="button" class="btn btn-primary btn-lg rounded-pill send-otp-btn"
+                                        id="sendOtpBtn">
+                                    <span class="btn-label">
+                                        <i class="fa-solid fa-paper-plane me-2"></i>Send OTP
+                                    </span>
+                                    <span class="spinner-border spinner-border-sm d-none" role="status"
+                                          aria-hidden="true"></span>
+                                </button>
+                            </div>
+
+                            <!-- OTP Section (hidden until OTP is sent) -->
+                            <div class="otp-section d-none" id="otpSection">
+                                <hr>
+                                <div class="text-center mb-3">
+                                    <span class="badge otp-badge">
+                                        <i class="fa-solid fa-shield-halved me-1"></i>
+                                        OTP sent to <strong id="otpEmailText"></strong>
+                                    </span>
+                                </div>
+
+                                <!-- Demo mode OTP display (only when Gmail not configured) -->
+                                <div class="alert alert-warning d-none text-center demo-otp-box" id="demoOtpBox"
+                                     role="alert">
+                                    <small class="d-block text-uppercase text-muted mb-1">Demo mode OTP</small>
+                                    <span class="demo-otp fs-2 fw-bold" id="demoOtpText"></span>
+                                </div>
+
+                                <div class="mb-2">
+                                    <label class="form-label" for="otp">Enter 6-digit OTP</label>
+                                    <div class="input-group rounded-pill input-group-custom otp-input-group">
+                                        <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
+                                        <input type="text" class="form-control otp-input text-center"
+                                               id="otp" name="otp" placeholder="------"
+                                               maxlength="6" inputmode="numeric"
+                                               autocomplete="one-time-code">
+                                    </div>
+                                    <div class="invalid-feedback otp-feedback" id="otpFeedback"></div>
+                                </div>
+
+                                <div class="d-flex gap-2 mb-3">
+                                    <button type="button" class="btn btn-success btn-lg flex-fill rounded-pill"
+                                            id="verifyOtpBtn" disabled>
+                                        <i class="fa-solid fa-circle-check me-2"></i>Verify OTP
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary rounded-pill"
+                                            id="resendOtpBtn" disabled>
+                                        <span id="resendText">Resend</span>
+                                        <span class="resend-timer d-none" id="resendTimer"></span>
+                                    </button>
+                                </div>
+
+                                <!-- Verification success message -->
+                                <div class="alert alert-success d-none text-center" id="verifySuccess"
+                                     role="alert">
+                                    <i class="fa-solid fa-circle-check me-1"></i>
+                                    <strong>Email Verified Successfully</strong>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-dark btn-lg rounded-pill"
+                                        id="submitBtn" disabled>
+                                    <i class="fa-solid fa-paper-plane me-2"></i>Submit Registration
+                                </button>
+                            </div>
+
+                            <p class="text-center text-muted small mt-4 mb-0">
+                                <i class="fa-solid fa-info-circle me-1"></i>
+                                Your email must be verified before submission.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading overlay -->
+<div class="loading-overlay d-none" id="loadingOverlay">
+    <div class="loader-card">
+        <div class="loader-ring"></div>
+        <p class="mt-3 mb-0 fw-semibold" id="loadingText">Sending OTP...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Pass config from the server to the client.
+    const PORTAL_CONFIG = {
+        otpLength: 6,
+        resendCooldown: 60,
+        sendOtpUrl: "{{ url_for('send_otp') }}",
+        verifyOtpUrl: "{{ url_for('verify_otp') }}",
+        submitUrl: "{{ url_for('submit_registration') }}",
+        successUrl: "{{ url_for('success') }}"
+    };
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Registration Successful | Internship Portal{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5">
+                <div class="card form-card shadow-lg border-0 text-center">
+                    <div class="card-body p-5">
+
+                        <!-- Success animation -->
+                        <div class="success-animation mb-4">
+                            <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                                <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                                <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                            </svg>
+                        </div>
+
+                        <h2 class="fw-bold mb-2">Registration Successful!</h2>
+                        <p class="text-muted mb-4">
+                            Your details have been recorded. Please note your
+                            Registration ID below.
+                        </p>
+
+                        <div class="reg-id-card py-3 px-4 mb-4">
+                            <small class="text-uppercase text-muted">Registration ID</small>
+                            <div class="reg-id fs-3 fw-bold">{{ registration_id or "—" }}</div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="/" class="btn btn-primary btn-lg rounded-pill">
+                                <i class="fa-solid fa-plus me-2"></i>Register Another Student
+                            </a>
+                            <a href="/admin_login" class="btn btn-outline-secondary rounded-pill">
+                                <i class="fa-solid fa-lock me-2"></i>Admin Login
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
